@@ -36,6 +36,7 @@
       <input id="paste" placeholder="Paste your old data here">
       <button id="importBtn">Import</button>
     </div>
+    <div id="plan"></div>
     <ul id="list"></ul>
   </div>
 
@@ -90,6 +91,7 @@
       $("import").hidden = data.length > 0;
       $("list").innerHTML = "";
       draw(data, $("list"));
+      drawPlan();
       if ($("newName")) $("newName").focus();
     }
 
@@ -111,6 +113,13 @@
         name.textContent = item.name;
         name.className = item.done ? "done" : item.type;
         row.appendChild(name);
+        if (item.type === "task") {
+          const labels = { today: "Today", week: "This week" };
+        row.appendChild(makeButton(labels[item.plan] || "Plan", () => {
+            item.plan = !item.plan ? "today" : item.plan === "today" ? "week" : "";
+            update();
+          }));
+        }
 
         const addButton = (type, label) => row.appendChild(makeButton(label, () => {
           openItem = item; openType = type; render();
@@ -150,6 +159,32 @@
       });
     }
 
+      function drawPlan() {
+       $("plan").innerHTML = "";
+       [["today", "Today"], ["week", "This week"]].forEach(([key, title]) => {
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+        $("plan").appendChild(heading);
+        let count = 0;
+        const find = (items, path) => items.forEach(x => {
+          if (x.type === "task" && x.plan === key && !x.done) {
+            count++;
+            const row = document.createElement("div");
+            row.className = "row";
+            const tick = document.createElement("input");
+            tick.type = "checkbox";
+            tick.onchange = () => { x.done = true; update(); };
+            const text = document.createElement("span");
+            text.textContent = path + x.name;
+            row.append(tick, text);
+            $("plan").appendChild(row);
+          }
+          find(x.items, path + x.name + " › ");
+        });
+        find(data, "");
+        if (!count) $("plan").append("Nothing planned.");
+      });
+    }
     function makeButton(label, action) {
       const b = document.createElement("button");
       b.textContent = label;
