@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Curriculum</title>
   <style>
+    progress { width: 100%; height: 10px; accent-color: #5b3fd6; }
     [hidden] { display: none !important; }
     body { font-family: "Segoe UI", Roboto, sans-serif; background: #f3f1fa; color: #25213b; max-width: 600px; margin: 40px auto; padding: 0 16px; }
     h1 { color: #5b3fd6; }
@@ -126,6 +127,20 @@
         });
         row.appendChild(del);
         li.appendChild(row);
+                if (item.type === "subject") {
+          let done = 0, total = 0;
+          const count = x => {
+            if (x.type === "task") { total++; if (x.done) done++; }
+            x.items.forEach(count);
+          };
+          count(item);
+          const bar = document.createElement("progress");
+          bar.max = total || 1;
+          bar.value = done;
+          const label = document.createElement("small");
+          label.textContent = done + " of " + total + " tasks done";
+          li.append(bar, label);
+        }
         if (openItem === item) li.appendChild(makeForm(item));
 
         const sub = document.createElement("ul");
